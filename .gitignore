@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.pt
+*.pth
+*.safetensors
+/runs/
+/results/
+/logs/
+/data/
+/models/

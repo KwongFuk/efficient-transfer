@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "efficient-transfer"
+version = "0.1.0"
+description = "ET: Efficient Transfer from Softmax to Hybrid Attention"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = ["torch>=2.4", "timm", "numpy", "Pillow", "safetensors"]
+
+[project.optional-dependencies]
+fast = ["triton>=3.1"]
+generation = ["diffusers>=0.31", "transformers", "accelerate", "sentencepiece", "protobuf", "pyarrow", "huggingface_hub"]
+
+[tool.setuptools]
+packages = ["et", "et.kernels"]

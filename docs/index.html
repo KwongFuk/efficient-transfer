@@ -1,0 +1,582 @@
+<title>ET Project Page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an ML paper project page, same design as the ET5 page
+   IDEA a friendly alien that turns a softmax teacher into hybrid attention without gradients
+   PICTURE galleries of what the converted models draw: a wall of SD3.5 samples, a drag-to-compare slider against the teacher, and a DiT toggle where random init falls apart
+   COLOUR cream ground, alien blue for ET, bubblegum pink accent, pastel mint/peach/lavender panels; orange teacher, red baselines
+   TYPE Fredoka (rounded display) + Nunito (rounded text)
+   LAYOUT laptop: sticky bar; centred hero with floating alien; teaser band; stat bubbles; gallery wall; compare slider; seed strips; DiT toggle grid; abstract; method; results; bib. phone: one column */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf8,#13121d);--ink:light-dark(#1d1b2e,#f1effa);--soft:light-dark(#5d5a73,#b9b6cf);--line:light-dark(#ece7f5,#2b2840);
+--lav:light-dark(#f3f0ff,#1c1a2e);--mint:light-dark(#e9faf3,#14231f);--peach:light-dark(#fff1e7,#2a1d17);--card:light-dark(#ffffff,#1b1a28);
+--blue:light-dark(#3f5cf0,#93a5ff);--blueFill:light-dark(#5b78ff,#6d86ff);--pink:light-dark(#d9407f,#ff8fbd);--pinkSoft:light-dark(#ffe3ef,#3a1b2a);
+--orange:#f2a93b;--red:light-dark(#d93a3f,#ef6a6e);--shadow:light-dark(0 6px 22px rgba(80,60,160,.10),0 6px 22px rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip;margin:0}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.12;margin:0;font-weight:600}
+h1{font-size:clamp(30px,4.2vw,50px);font-weight:700}
+h2{font-size:clamp(26px,2.6vw,36px);margin-bottom:8px}
+h3{font-size:20px;margin-bottom:6px}
+p{margin:0 0 12px}
+a{color:var(--blue)}
+.pad{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.band{padding-block:clamp(36px,5vw,72px)}
+.wrap{max-width:1180px;margin:0 auto}
+.narrow{max-width:800px;margin:0 auto}
+.kicker{display:inline-block;font:600 14px Fredoka,sans-serif;color:var(--pink);background:var(--pinkSoft);border-radius:999px;padding:4px 14px;margin-bottom:12px}
+.sub{color:var(--soft);font-size:17px;max-width:720px;margin-bottom:26px}
+.center{text-align:center}.center .sub{margin-inline:auto}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:11}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:18px;height:58px}
+.bar .name{display:flex;align-items:center;gap:8px;font:700 20px Fredoka,sans-serif;color:var(--ink);text-decoration:none;margin-right:auto}
+.bar .name img{width:30px;height:30px}
+.bar nav{display:flex;gap:4px;overflow-x:auto}
+.bar nav a{color:var(--soft);text-decoration:none;font:500 15px Fredoka,sans-serif;white-space:nowrap;padding:6px 12px;border-radius:999px}
+.bar nav a:hover{color:var(--ink);background:var(--lav)}
+.head{text-align:center;position:relative}
+.alien{width:92px;height:92px;display:block;margin:0 auto 14px;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 10px 12px rgba(77,107,255,.25))}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+@media (prefers-reduced-motion:reduce){.alien{animation:none}}
+.head h1{max-width:920px;margin:0 auto}
+.head h1 .et{color:var(--blue)}
+.tag{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:16px 0 4px}
+.tag span{font:500 14px Fredoka,sans-serif;padding:5px 14px;border-radius:999px}
+.tag span:nth-child(1){background:var(--lav);color:var(--blue)}
+.tag span:nth-child(2){background:var(--mint);color:light-dark(#11875d,#6fdcae)}
+.tag span:nth-child(3){background:var(--peach);color:light-dark(#b8571a,#ffb27a)}
+.authors{margin:18px auto 4px;font-size:17px;line-height:1.8;max-width:900px;font-weight:600}
+.authors span{white-space:nowrap;margin:0 9px}
+.authors sup,.aff sup{color:var(--soft);font-size:11px}
+.aff{color:var(--soft);font-size:14px;margin-bottom:22px}
+.aff span{white-space:nowrap;margin:0 6px}
+.links{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:var(--ink);color:var(--bg);text-decoration:none;font:600 15px Fredoka,sans-serif;min-height:44px;border:2px solid var(--ink);cursor:pointer}
+.btn.off{background:transparent;color:var(--soft);border-color:var(--line);cursor:default}
+.btn small{font:500 12px Nunito,sans-serif;opacity:.85}
+.sparkle{position:absolute;color:var(--pink);font-size:22px;opacity:.7;pointer-events:none}
+.mosaic{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:8px}
+.mosaic img{width:100%;height:100%;object-fit:cover;display:block;border-radius:18px;aspect-ratio:1}
+.mosaic .big{grid-row:span 2}
+.teaser{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,2.4vw,24px);align-items:stretch}
+.teaser .stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+.k2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.k2 figure{margin:0;position:relative;border-radius:22px;overflow:hidden;aspect-ratio:1;box-shadow:var(--shadow);cursor:zoom-in;touch-action:pan-y}
+.k2 figure::after{content:"⤢ full 2048²";position:absolute;right:12px;bottom:12px;font:600 13px Fredoka,sans-serif;padding:5px 12px;border-radius:999px;background:rgba(20,18,35,.7);color:#fff;pointer-events:none}
+.k2 img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .15s ease-out;transform-origin:var(--ox,50%) var(--oy,50%)}
+.k2.zoom img{transform:scale(2.6)}
+#zv{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border-radius:0;background:#0b0a12;padding:0;overflow:hidden;inset:0}
+#zv .stage{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab}
+#zv .stage.drag{cursor:grabbing}
+#zv .stage img{position:absolute;left:0;top:0;width:auto;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+#zv .zlab{position:absolute;top:14px;left:16px;color:#fff;font:600 15px Fredoka,sans-serif;background:rgba(20,18,35,.7);padding:6px 14px;border-radius:999px;pointer-events:none}
+#zv .zbar{position:absolute;left:50%;bottom:max(16px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:4px;background:rgba(20,18,35,.78);padding:6px;border-radius:26px;backdrop-filter:blur(8px);max-width:calc(100vw - 24px)}
+#zv .zbar button{min-width:44px;height:40px;border:0;border-radius:999px;background:transparent;color:#fff;font:600 15px Fredoka,sans-serif;cursor:pointer;padding:0 12px}
+#zv .zbar button:hover{background:rgba(255,255,255,.14)}
+#zv .zbar button[aria-pressed=true]{background:#4d6bff}#zv .zbar button.t[aria-pressed=true]{background:#d98a16}
+#zv .zbar .pct{color:#cfcbe6;font:600 14px Fredoka,sans-serif;align-self:center;min-width:52px;text-align:center}
+.zoomable{cursor:zoom-in}
+.k2.solo{grid-template-columns:minmax(0,1fr);max-width:760px;margin:0 auto}.k2.solo .tch{display:none}
+.k2 figcaption{position:absolute;left:12px;bottom:12px;font:600 14px Fredoka,sans-serif;padding:5px 14px;border-radius:999px;color:#fff;pointer-events:none}
+.k2 .us figcaption{background:#4d6bff}.k2 .tch figcaption{background:#d98a16}
+.k2tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:14px}
+.k2tabs button{padding:0;border:3px solid transparent;border-radius:16px;overflow:hidden;cursor:pointer;background:none}
+.k2tabs button[aria-pressed=true]{border-color:var(--pink)}
+.k2tabs img{width:100%;display:block;aspect-ratio:1;object-fit:cover}
+.k2meta{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:center;margin-bottom:16px}
+.k2meta span{font:600 14px Fredoka,sans-serif;padding:5px 14px;border-radius:999px;background:var(--card);box-shadow:var(--shadow)}
+.ledger{background:var(--lav);border-radius:24px;padding:clamp(18px,2.6vw,30px);display:flex;flex-direction:column;justify-content:center}
+.ledger h2{font-size:clamp(22px,2.1vw,29px)}
+.bars{display:grid;gap:14px;margin-top:8px}
+.row{display:grid;grid-template-columns:8.6em minmax(0,1fr) 3.8em;gap:12px;align-items:center}
+.row .lab{font-weight:700;font-size:15px;line-height:1.25}
+.row .lab small{display:block;font-weight:400;color:var(--soft);font-size:13px}
+.track{height:28px;background:var(--card);border-radius:999px;position:relative}
+.fill{position:absolute;inset:0 auto 0 0;border-radius:999px}
+.val{font:600 17px Fredoka,sans-serif;white-space:nowrap;text-align:right}
+.cap{color:var(--soft);font-size:14px;margin-top:14px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.stats div{padding:22px 20px;border-radius:22px}
+.stats div:nth-child(1){background:var(--lav)}.stats div:nth-child(2){background:var(--mint)}.stats div:nth-child(3){background:var(--peach)}.stats div:nth-child(4){background:var(--pinkSoft)}
+.stats b{display:block;font:700 clamp(30px,3.2vw,42px)/1 Fredoka,sans-serif;color:var(--blue);white-space:nowrap;margin-bottom:8px}
+.stats span{font-size:14px;color:var(--soft);line-height:1.4;display:block}
+.wall{columns:4 220px;column-gap:14px}
+.tile{break-inside:avoid;margin:0 0 14px;display:block;width:100%;padding:0;border:0;background:var(--card);border-radius:20px;overflow:hidden;box-shadow:var(--shadow);cursor:zoom-in;text-align:left;transition:transform .2s;color:var(--ink)}
+.tile:hover{transform:translateY(-4px) rotate(-.6deg)}
+.tile:nth-child(even):hover{transform:translateY(-4px) rotate(.6deg)}
+.tile img{width:100%;display:block;aspect-ratio:1}
+.tile span{display:block;padding:9px 13px 11px;font:500 15px Fredoka,sans-serif}
+dialog{border:0;border-radius:24px;padding:0;width:min(92vw,720px);max-height:92vh;overflow:auto;background:var(--card);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,16,40,.6)}
+dialog img{width:100%;display:block}
+dialog .txt{padding:16px 20px 20px}
+dialog .txt b{font:600 19px Fredoka,sans-serif;display:block;margin-bottom:4px}
+dialog .txt p{color:var(--soft);font-size:14px;margin:0}
+dialog .x{position:absolute;top:10px;right:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:24px;cursor:pointer}
+.cmp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+.slider{position:relative;border-radius:24px;overflow:hidden;aspect-ratio:1;box-shadow:var(--shadow);user-select:none}
+.slider img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.slider .top{clip-path:inset(0 calc(100% - var(--x,50%)) 0 0)}
+.slider .handle{position:absolute;top:0;bottom:0;left:var(--x,50%);width:4px;margin-left:-2px;background:#fff;pointer-events:none}
+.slider .handle::after{content:"⟷";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:#fff;color:#333;display:grid;place-items:center;font-size:20px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.slider input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.slider .lbl{position:absolute;bottom:12px;font:600 13px Fredoka,sans-serif;padding:4px 12px;border-radius:999px;color:#fff;pointer-events:none}
+.slider .lbl.l{left:12px;background:#4d6bff}.slider .lbl.r{right:12px;background:#d98a16}
+.thumbs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.thumbs button{padding:0;border:3px solid transparent;border-radius:16px;overflow:hidden;cursor:pointer;background:none}
+.thumbs button[aria-pressed=true]{border-color:var(--pink)}
+.thumbs img{width:100%;display:block;aspect-ratio:1;object-fit:cover}
+.prompt{background:var(--card);border-radius:18px;padding:14px 18px;font-size:14px;color:var(--soft);margin-top:12px}
+.seedrow{display:grid;grid-template-columns:10em repeat(4,minmax(0,1fr));gap:10px;align-items:center;margin-bottom:14px}
+.seedrow img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:16px;display:block}
+.seedrow .who{font:600 16px Fredoka,sans-serif;line-height:1.3}
+.seedrow .who small{display:block;font:400 13px Nunito,sans-serif;color:var(--soft)}
+.chip{display:inline-block;font:600 12px Fredoka,sans-serif;padding:2px 10px;border-radius:999px;margin-top:6px}
+.chip.b{background:var(--lav);color:var(--blue)}.chip.p{background:var(--pinkSoft);color:var(--pink)}
+.seg{display:inline-flex;flex-wrap:wrap;justify-content:center;gap:6px;background:var(--card);border-radius:28px;padding:6px;margin-bottom:18px;box-shadow:var(--shadow)}
+.seg button{border:0;background:transparent;font:600 15px Fredoka,sans-serif;color:var(--soft);padding:8px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ditinfo{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:6px 14px;margin-bottom:18px}
+.ditinfo b{font:700 34px/1 Fredoka,sans-serif}
+.ditinfo span{color:var(--soft);font-size:15px}
+.ditgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.ditgrid figure{margin:0;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+.ditgrid img{width:100%;display:block;aspect-ratio:1}
+.ditgrid figcaption{font:500 13px Fredoka,sans-serif;padding:5px 9px;color:var(--soft);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.att{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.att div{text-align:center;font:500 13px Fredoka,sans-serif;color:var(--soft)}
+.att img{width:100%;display:block;border-radius:12px;aspect-ratio:1;object-fit:cover;margin:4px 0}
+.att .hd{font-weight:600;color:var(--ink)}
+.att .r{font:700 18px Fredoka,sans-serif;color:var(--ink)}
+.att .r.us{color:var(--blue)}
+.motive{background:var(--mint);border-radius:22px;padding:20px 24px;margin-top:22px}
+.motive p:last-child{margin:0}
+.method img.fig{width:100%;border-radius:22px;background:#fff;display:block;box-shadow:var(--shadow);margin-top:18px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:24px}
+.steps>div{background:var(--card);border-radius:22px;padding:18px 20px;box-shadow:var(--shadow)}
+.steps .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--blueFill);color:#fff;font:700 17px Fredoka,sans-serif;margin-bottom:10px}
+.steps p{color:var(--soft);font-size:15px;margin:0}
+.attbox{background:var(--card);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow);margin-top:24px}
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center;padding-block:28px}
+.scroll{overflow-x:auto;background:var(--card);border-radius:20px;box-shadow:var(--shadow);padding:6px 8px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{text-align:left}
+thead th{font-weight:700;color:var(--soft);font-size:13px}
+tr.ours td{background:color-mix(in srgb,var(--blueFill) 13%,transparent);font-weight:700}
+.plot{background:#fff;border-radius:20px;padding:12px;box-shadow:var(--shadow)}
+.plot img{width:100%;display:block}
+.note{color:var(--soft);font-size:14px;margin-top:10px}
+.cards{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(18px,3vw,28px)}
+.card{border-radius:24px;padding:clamp(18px,2.4vw,28px);background:var(--peach)}
+.card+.card{background:var(--lav)}
+.card b.big{display:block;font:700 clamp(34px,3.6vw,46px)/1 Fredoka,sans-serif;color:var(--blue);margin:6px 0 12px;white-space:nowrap}
+.card p{color:var(--soft);font-size:15px}
+.card p:last-child{margin:0}
+.bib{position:relative}
+.bib .btn{position:absolute;top:10px;right:10px;min-height:36px;padding:6px 14px;font-size:13px}
+pre{background:var(--card);border-radius:20px;padding:18px;padding-right:96px;font-size:13px;line-height:1.55;overflow-x:auto;margin:0;box-shadow:var(--shadow)}
+footer{color:var(--soft);font-size:14px;padding-block:30px;text-align:center}
+footer img{width:34px;height:34px;display:block;margin:0 auto 8px}
+.tint{background:var(--lav)}
+.race{background:var(--card);border-radius:26px;padding:clamp(16px,2.4vw,28px);box-shadow:var(--shadow);display:grid;gap:18px}
+.lane{display:grid;grid-template-columns:clamp(90px,14vw,150px) minmax(0,1fr);gap:16px;align-items:center}
+.lane .pic{aspect-ratio:1;border-radius:18px;overflow:hidden;background:repeating-conic-gradient(var(--lav) 0 25%,var(--card) 0 50%) 0 0/18px 18px}
+.lane .pic img{width:100%;height:100%;object-fit:cover;display:block;filter:blur(var(--bl,18px)) saturate(var(--sa,.3));transform:scale(1.08)}
+.lane .info b{font:600 19px Fredoka,sans-serif;display:block}
+.lane .info small{color:var(--soft);font-size:14px}
+.rtrack{height:20px;background:var(--lav);border-radius:999px;margin-top:10px;overflow:hidden}
+.rfill{height:100%;width:0;border-radius:999px}
+.us .rfill{background:#4d6bff}.tch .rfill{background:#e9a23b}
+.rt{display:flex;justify-content:space-between;font:600 15px Fredoka,sans-serif;margin-top:4px;font-variant-numeric:tabular-nums}
+.rt span:last-child{color:var(--soft)}
+.lane.done .rt span:first-child::after{content:" ✓ done"}
+.us.done .rt span:first-child{color:var(--blue)}
+.rbtn{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.spd{display:grid;grid-template-columns:repeat(3,minmax(0,.6fr)) minmax(0,1.6fr);gap:14px;margin-top:20px;align-items:stretch}
+.spd>div:not(.plot){background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.spd b{display:block;font:700 clamp(30px,3vw,40px)/1 Fredoka,sans-serif;color:var(--blue);margin-bottom:8px}
+.spd span{color:var(--soft);font-size:14px;line-height:1.4;display:block}
+.spd .plot{display:flex;align-items:center}
+
+@media(max-width:900px){.spd{grid-template-columns:repeat(3,minmax(0,1fr))}.spd .plot{grid-column:1/-1}.mosaic{grid-template-columns:repeat(3,minmax(0,1fr))}.mosaic .big{grid-column:1/-1;grid-row:auto}.k2tabs{grid-template-columns:repeat(3,minmax(0,1fr))}.teaser,.res,.cards,.cmp{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ditgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.seedrow{grid-template-columns:repeat(2,minmax(0,1fr))}.seedrow .who{grid-column:1/-1}}
+@media(max-width:600px){.spd{grid-template-columns:minmax(0,1fr)}.lane{grid-template-columns:84px minmax(0,1fr);gap:12px}.k2{grid-template-columns:minmax(0,1fr)}.teaser .stats{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 5px}.row{grid-template-columns:6.8em minmax(0,1fr) 3.4em;gap:8px}.bar nav a:nth-child(n+3){display:none}.alien{width:70px;height:70px}.authors{font-size:16px}.authors span{margin:0 6px}.stats div{padding:16px 14px}.ditgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.att{grid-template-columns:repeat(3,minmax(0,1fr))}.wall{columns:2;column-gap:10px}.tile{margin-bottom:10px}.tile span{font-size:13px;padding:7px 10px 9px}.sparkle{display:none}}
+</style>
+
+<header class="bar pad"><div class="wrap">
+  <a class="name" href="#top"><img src="static/logo.png" alt="">ET</a>
+  <nav><a href="#abstract">About</a><a href="#method">Method</a><a href="#results">Results</a><a href="#gallery">Samples</a><a href="#speed">2K speed</a><a href="#bibtex">BibTeX</a></nav>
+</div></header>
+
+<section class="band pad" id="top"><div class="wrap head">
+  <span class="sparkle" style="left:12%;top:16%">✦</span><span class="sparkle" style="right:14%;top:28%;color:var(--blue)">✦</span><span class="sparkle" style="left:20%;top:58%;font-size:14px;color:var(--orange)">✦</span><span class="sparkle" style="right:22%;top:66%;font-size:16px">✦</span>
+  <img class="alien" src="static/logo.png" alt="ET pixel alien mascot">
+  <h1><span class="et">ET</span>: Efficient Transfer from Softmax to Hybrid Attention</h1>
+  <div class="tag"><span>no gradient updates</span><span>0.73 GPU-hours for SD3.5</span><span>classification · DiT · text-to-image</span></div>
+  <div class="authors">
+    <span>Guangfu Guo<sup>†1,2</sup></span><span>Xiaoqian Lu<sup>†3</sup></span><span>Linsey Pang<sup>4</sup></span><span>Weiran Yao<sup>5</sup></span><span>Haolin Chen<sup>5</sup></span><span>Long Cheng<sup>*1</sup></span><span>Kunpeng Liu<sup>*1,2</sup></span>
+  </div>
+  <div class="aff"><span><sup>1</sup>Clemson University</span><span><sup>2</sup>CLAIM Lab</span><span><sup>3</sup>University of Ottawa</span><span><sup>4</sup>PayPal</span><span><sup>5</sup>actAVA AI</span><span><sup>†</sup>Equal contribution</span><span><sup>*</sup>Corresponding authors</span></div>
+  <div class="links">
+    <a class="btn" href="https://arxiv.org/abs/2611.31770" target="_blank" rel="noopener">Paper <small>arXiv</small></a>
+    <a class="btn" href="https://github.com/KwongFuk/efficient-transfer" target="_blank" rel="noopener">Code <small>GitHub</small></a>
+    <a class="btn" href="#gallery">See samples ↓</a><a class="btn" href="#speed" style="background:var(--blueFill);border-color:var(--blueFill);color:#fff">2K speed ↓</a>
+  </div>
+</div></section>
+
+<section class="pad" style="padding-bottom:clamp(20px,3vw,40px)"><div class="wrap">
+  <div class="mosaic">
+    <img class="big" src="static/left.jpg" alt="2048 by 2048 sample: balanced stones in a misty lake">
+    <img src="static/fox.jpg" alt="Red fox in snow"><img src="static/lotus.jpg" alt="Lotus made of water droplets"><img src="static/dog.jpg" alt="Golden dog in a grassy field">
+    <img src="static/Van_Gogh_style.jpg" alt="Raccoon in a top hat, Van Gogh style"><img src="static/astronaut.jpg" alt="Astronaut with pyramids on the moon"><img src="static/landscape.jpg" alt="Framed landscape painting in a blue room">
+  </div>
+  <p class="cap">SD3.5-ET samples after gradient-free conversion and 800 low-rank adaptation updates (2048² left, 1024² right).</p>
+  <div class="teaser" style="margin-top:clamp(24px,3vw,40px)">
+    <div class="ledger">
+      <h2>160× cheaper than T⁵, and more accurate</h2>
+      <p class="note" style="margin:0 0 6px">A100 GPU-hours to convert DeiT-B to linear-time attention, with the ImageNet-1K top-1 it reaches (teacher 81.80).</p>
+      <div class="bars" id="bars" aria-label="Conversion cost in A100 GPU-hours"></div>
+    </div>
+    <div class="stats">
+      <div><b>81.55</b><span>DeiT-B top-1 with zero gradient updates (teacher 81.80)</span></div>
+      <div><b>2.59</b><span>DiT-XL/2 FID-50K after only 250 LoRA updates</span></div>
+      <div><b>0.67</b><span>SD3.5 GenEval without any training, same as the teacher</span></div>
+      <div><b>1.68×</b><span>faster than SD3.5-Medium at 2048²</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band pad" id="abstract"><div class="narrow">
+  <span class="kicker">Abstract</span>
+  <p>Converting pretrained softmax Transformers to efficient attention often causes substantial performance degradation, while recovery typically requires costly fine-tuning. We propose ET (Efficient Transfer), a framework for high-fidelity attention conversion with minimal optimization cost. ET combines exact local and shared-key softmax attention with a mean-anchored, scan-free global linear correction and adaptive gating, achieving linear complexity in sequence length. To preserve pretrained knowledge, ET freezes pretrained weights and calibrates only newly introduced parameters through alternating least squares on a small set of unlabeled samples, without gradient updates.</p>
+  <p>On ImageNet-1K, ET achieves 79.64% and 81.55% top-1 accuracy on DeiT-S and DeiT-B, within 0.25 percentage points of their softmax teachers. At 768×768, ET outperforms T⁵ by 3.59 percentage points at comparable inference FLOPs, without gradient-based fine-tuning. On DiT-XL/2, ET achieves a Fréchet Inception Distance (FID) of 2.59 with only 250 low-rank adaptation (LoRA) updates. On Stable Diffusion 3.5 Medium, ET matches the teacher's GenEval score at 1K resolution with just 0.73 A100 GPU-hours of gradient-free conversion and a 1.39× inference speedup.</p>
+  <div class="motive">
+    <h3>Why keep part of the attention exact</h3>
+    <p>Most of a query's attention mass sits on a small set of keys: its spatial neighbors, a few keys that every query looks at, and special tokens such as CLS or the text of SD3.5. ET keeps these keys under ordinary softmax. Everything else is summarized by its exact value mean plus a correction read from one global state, so a converted layer starts close to the teacher and only a gate, a gain and a readout have to be fitted.</p>
+  </div>
+</div></section>
+
+<section class="band pad tint method" id="method"><div class="wrap">
+  <div class="center"><span class="kicker">Method</span><h2>Keep what matters exact, fit the rest in closed form</h2></div>
+  <img class="fig" src="static/method.png" alt="ET overview: hybrid attention layer and gradient-free calibration">
+  <div class="steps">
+    <div><span class="n">1</span><h3>Construct</h3><p>Replace every softmax attention with hybrid attention and keep all pretrained weights. Each query attends exactly to a 7×7 window and 32 shared keys; the remote keys enter through their mean and one scan-free global state, mixed by a mass gate.</p></div>
+    <div><span class="n">2</span><h3>Calibrate</h3><p>Per layer, fit the gate, gain and readout by alternating closed-form least squares on the teacher's activations from a few unlabeled images. No labels, no backpropagation.</p></div>
+    <div><span class="n">3</span><h3>Run fast</h3><p>Fused Triton kernels evaluate the exact set and the global correction in one pass. Cost grows linearly with the number of tokens, so the gain is largest at high resolution.</p></div>
+  </div>
+</div></section>
+
+<section class="band pad" id="results"><div class="wrap">
+  <div class="center"><span class="kicker">Results</span><h2>The numbers behind the pictures</h2></div>
+  <div class="res">
+    <div>
+      <h3>Text-to-image: SD3.5-Medium</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Model</th><th>Updates</th><th>DPG</th><th>GenEval</th><th>2048² (s)</th></tr></thead>
+        <tbody>
+          <tr><td>SD3.5-Medium (teacher)</td><td>–</td><td>84.16</td><td>0.67</td><td>257.3</td></tr>
+          <tr><td>SD3.5-MA</td><td>0</td><td>78.37</td><td>0.57</td><td>–</td></tr>
+          <tr class="ours"><td>SD3.5-ET</td><td>0</td><td>84.04</td><td>0.67</td><td>153.4</td></tr>
+          <tr><td>SD3.5-Medium-LoRA</td><td>800</td><td>85.08</td><td>0.72</td><td>257.3</td></tr>
+          <tr><td>SD3.5-T⁵-LoRA</td><td>800</td><td>84.56</td><td>0.68</td><td>156.7</td></tr>
+          <tr class="ours"><td>SD3.5-ET-LoRA</td><td>800</td><td>85.07</td><td>0.71</td><td>153.4</td></tr>
+        </tbody></table></div>
+      <p class="note">1024² quality, 28 sampling steps; latency on one H200. -LoRA rows use 800 rank-8 updates, and SD3.5-Medium-LoRA is the teacher trained with the same recipe.</p>
+    </div>
+    <div>
+      <div class="plot"><img src="static/efficiency.png" alt="MACs and latency versus resolution for DeiT-S, DiT-XL/2 and SD3.5-Medium" loading="lazy"></div>
+      <p class="note">MACs and latency versus resolution on DeiT-S, DiT-XL/2 and SD3.5-Medium. The advantage of ET grows with sequence length.</p>
+    </div>
+  </div>
+  <div class="res">
+    <div>
+      <h3>ImageNet-1K without gradient updates</h3>
+      <div class="scroll"><table>
+        <thead><tr><th>Model</th><th>Teacher</th><th>T⁵⁺, 1 ep</th><th>ET, 0 ep</th><th>Gap</th></tr></thead>
+        <tbody>
+          <tr><td>DeiT-T</td><td>72.05</td><td>69.30</td><td>71.66</td><td>0.39</td></tr>
+          <tr><td>DeiT-S</td><td>79.83</td><td>77.26</td><td>79.64</td><td>0.19</td></tr>
+          <tr><td>DeiT-B</td><td>81.80</td><td>79.91</td><td>81.55</td><td>0.25</td></tr>
+          <tr><td>DeiT-III-L</td><td>84.78</td><td>–</td><td>84.60</td><td>0.18</td></tr>
+          <tr><td>SigLIP-L, zero-shot</td><td>78.63</td><td>–</td><td>77.78</td><td>0.85</td></tr>
+        </tbody></table></div>
+      <p class="note">Top-1 % right after calibration; gap to the softmax teacher. T⁵⁺ is fine-tuned for one epoch with gradients.</p>
+    </div>
+    <div>
+      <div class="plot"><img src="static/budget.png" alt="Accuracy and efficiency of DeiT-B across resolutions" loading="lazy"></div>
+      <p class="note">DeiT-B across resolutions. At 768², ET with 191 exact keys is 3.59 points above T⁵ at comparable FLOPs and needs 29% fewer MACs than the teacher.</p>
+    </div>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <h3>Class-conditional generation: DiT-XL/2</h3>
+      <b class="big">2.36 FID</b>
+      <p>FID-50K at 256² after 1,000 LoRA updates from ET (2.59 after 250). The teacher trained with the same recipe reaches 2.26, while DiT⁵ with the same updates stays at 15.94.</p>
+    </div>
+    <div class="card">
+      <h3>Conversion cost</h3>
+      <b class="big">0.019 A100-h</b>
+      <p>Calibrating all of DeiT-B takes about a minute on one GPU. SD3.5-Medium needs 0.73 A100 GPU-hours; one epoch of T⁵ on DeiT-B takes 3.09.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band pad tint" id="gallery"><div class="wrap">
+  <div class="center"><span class="kicker">Gallery</span><h2>Drawn after 800 LoRA updates</h2>
+  <p class="sub">SD3.5-ET-LoRA on DPG-Bench prompts at 1024², 28 steps. The prompts were fixed by index before looking at any image. Click a picture to read its prompt and see T⁵-LoRA at the same noise.</p></div>
+  <div class="wall" id="wall"></div>
+</div></section>
+
+<dialog id="zv" aria-label="Full-resolution viewer"><div class="stage" id="zstage"><img id="zimg" alt="" draggable="false"></div><span class="zlab" id="zlab"></span><button class="x" type="button" aria-label="Close">×</button><div class="zbar" id="zbar"></div></dialog>
+<dialog id="lb" aria-label="Sample and prompt"><button class="x" type="button" aria-label="Close">×</button><img id="lbimg" alt=""><div class="txt"><b id="lbt"></b><p id="lbp"></p><p style="margin-top:12px"><b style="font-size:15px">SD3.5-T⁵-LoRA, same noise</b></p></div><img id="lbt5" alt="" style="width:50%;margin:0 0 20px 20px;border-radius:14px"></dialog>
+
+<section class="band pad" id="compare"><div class="wrap cmp">
+  <div class="slider" id="slider">
+    <img id="sb" src="static/pairs/teacher_1.jpg" alt="SD3.5-Medium teacher sample">
+    <img class="top" id="st" src="static/pairs/et_1.jpg" alt="SD3.5-ET sample">
+    <div class="handle"></div>
+    <span class="lbl l">ET · hybrid</span><span class="lbl r">Softmax teacher</span>
+    <input type="range" min="0" max="100" value="50" aria-label="Drag to compare ET and the teacher">
+  </div>
+  <div>
+    <span class="kicker">Same prompt, same noise</span>
+    <h2>Drag to compare with the teacher</h2>
+    <p class="sub" style="margin-bottom:10px">Left of the handle: SD3.5-ET right after gradient-free calibration, with no training at all. Right: the pretrained SD3.5-Medium with softmax attention. Both start from identical noise, so the layouts line up.</p>
+    <div class="thumbs" id="thumbs"></div>
+    <div class="prompt" id="cprompt"></div>
+  </div>
+</div></section>
+
+<section class="band pad tint" id="dit"><div class="wrap">
+  <div class="center"><span class="kicker">Class-conditional generation</span><h2>DiT-XL/2 on ImageNet 256²</h2>
+  <p class="sub">Eight samples taken at fixed positions of each 50K-sample evaluation set, with the same classes and noise under every model. Switch models to see what each start gives.</p>
+  <div class="seg" id="seg" role="group" aria-label="Choose model"></div>
+  <div class="ditinfo"><b id="dfid"></b><span id="dtxt"></span></div></div>
+  <div class="ditgrid" id="ditgrid"></div>
+  <p class="note">FID-50K and IS with the 250-step DDPM sampler of DiT⁵. LoRA is rank 8 with the same recipe for every model.</p>
+</div></section>
+
+<section class="band pad" id="speed" style="background:var(--mint)"><div class="wrap">
+  <div class="center"><span class="kicker">Generation speed</span><h2>Faster where it matters most: 2K</h2>
+  <p class="sub">Denoising latency of SD3.5 on one H200 GPU, 28 sampling steps with classifier-free guidance. Hybrid attention is linear in the number of tokens, so the gap widens with resolution.</p></div>
+  <div class="race">
+    <div class="lane us"><div class="pic"><img id="raceA" alt="SD3.5-ET sample at 2048 by 2048" hidden></div>
+      <div class="info"><b>SD3.5-ET</b><small>hybrid attention, linear in tokens</small>
+      <div class="rtrack"><div class="rfill" id="rfA"></div></div><div class="rt"><span id="rtA">0.0 s</span><span>153.4 s</span></div></div></div>
+    <div class="lane tch"><div class="pic"><img id="raceB" alt="SD3.5-Medium teacher sample at 2048 by 2048" hidden></div>
+      <div class="info"><b>SD3.5-Medium</b><small>softmax attention teacher</small>
+      <div class="rtrack"><div class="rfill" id="rfB"></div></div><div class="rt"><span id="rtB">0.0 s</span><span>257.3 s</span></div></div></div>
+    <div class="rbtn"><button class="btn" id="race" type="button">▶ Generate one 2048² image</button><span class="note" style="margin:0">played 30× faster than real time</span></div>
+  </div>
+  <div class="spd">
+    <div><b>1.68×</b><span>faster at 2048²<br>257.3 s → 153.4 s</span></div>
+    <div><b>1.39×</b><span>faster at 1024²<br>25.7 s → 18.6 s</span></div>
+    <div><b>−29%</b><span>MACs of DeiT-B at 768², with 3.59 points over T⁵</span></div>
+    <div class="plot"><img src="static/efficiency.png" alt="MACs and latency versus resolution" loading="lazy"></div>
+  </div>
+</div></section>
+
+<section style="background:var(--mint);padding-top:0" class="band pad" id="k2"><div class="wrap">
+  <div class="center"><span class="kicker">2048 × 2048</span><h2>Ours versus softmax at 2K</h2>
+  <p class="sub">SD3.5-ET with the Delta-rule global state and 800 LoRA updates (left) against the SD3.5-Medium softmax teacher (right), same prompt and same noise, generated directly at 2048 × 2048. Hover to zoom both at the same spot; click to open the full image and switch between the two models.</p>
+  <div class="k2meta"><span>generated at 2048², LoRA trained at 1024²</span><span>same prompt, same noise</span></div></div>
+  <div class="k2" id="k2v">
+    <figure class="us"><img id="k2a" alt="SD3.5-ET LoRA sample at 2048 by 2048"><figcaption>ET + LoRA · hybrid</figcaption></figure>
+    <figure class="tch"><img id="k2b" alt="SD3.5-Medium teacher sample at 2048 by 2048"><figcaption>Softmax teacher</figcaption></figure>
+  </div>
+  <div class="k2tabs" id="k2tabs"></div>
+  <div class="prompt" id="k2p"></div>
+</div></section>
+
+<section class="band pad tint" id="bibtex"><div class="wrap">
+  <h2>BibTeX</h2>
+  <div class="bib">
+<pre id="bibtext">@misc{guo2026et,
+  title  = {{ET}: Efficient Transfer from Softmax to Hybrid Attention},
+  author = {Guo, Guangfu and Lu, Xiaoqian and Pang, Linsey and Yao, Weiran and Chen, Haolin and Cheng, Long and Liu, Kunpeng},
+  journal = {arXiv preprint arXiv:2611.31770},
+  year   = {2026}
+}</pre>
+    <button class="btn" id="copy" type="button">Copy</button>
+  </div>
+</div></section>
+
+<footer class="pad"><div class="wrap"><img src="static/logo.png" alt="">ET builds on DeiT, DiT, Stable Diffusion 3.5 and T⁵ (Li et al.). Contact: Long Cheng and Kunpeng Liu, Clemson University.</div></footer>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const rows = [
+    {lab: 'T⁵⁺, 1 epoch', sub: '625 updates · 79.91%', h: 5.48, c: 'var(--red)'},
+    {lab: 'T⁵, 1 epoch', sub: '625 updates · 77.30%', h: 3.09, c: 'var(--red)'},
+    {lab: 'ET', sub: '0 updates · 81.55%', h: 0.019, c: 'var(--blueFill)'}
+  ];
+  const max = Math.max(...rows.map(r => r.h));
+  $('bars').innerHTML = rows.map(r =>
+    `<div class="row"><div class="lab">${r.lab}<small>${r.sub}</small></div>` +
+    `<div class="track"><div class="fill" style="width:max(28px,${(r.h / max * 100).toFixed(1)}%);background:${r.c}"></div></div>` +
+    `<div class="val">${r.h} h</div></div>`).join('');
+
+  const P = [
+    ['0', 'Eight cabbages', 'An expansive field, blanketed by the soft light of morning, cradles a collection of eight cabbages, their green heads round and plump. These vegetables are nestled among rows of rich soil, dotted with glistening droplets of dew that cling to their crinkled leaves. As wisps of mist begin to lift, the cabbages lie poised, ready for the day\'s impending harvest.'],
+    ['259', 'Golden mirrors', 'As the first rays of the morning sun spill over the market, a glimmer catches the eye from beneath a stark white awning, where a series of five ornate, golden cosmetic mirrors are carefully arranged. Each mirror, varying in size from small handheld to large tabletop versions, reflects the vibrant hustle and bustle of the early market goers. The stands surrounding the mirrors boast an array of colors from the goods for sale, highlighting the diverse cultural tapestry of the community.'],
+    ['COCOval2014000000321522', 'Vintage kitchen', 'The kitchen boasts a vintage aesthetic, complete with classic appliances that hark back to a bygone era. Retro pictures adorn the walls, adding to the nostalgic charm of the space. The countertops are lined with period-appropriate gadgets and decorative items, complementing the overall old-fashioned theme.'],
+    ['localized20', 'Graffiti wall', 'A textured concrete wall serves as a canvas for vibrant graffiti. The colorful artwork features a detailed portrait and bold lettering with various hues of blue, orange, and pink. Surrounding the graffiti, there are signs of age on the wall, including slight wear and chipped paint, highlighting the contrast between the old surface and the fresh paint.'],
+    ['partiprompts214', 'BUZZ motorcycle', 'A sleek motorcycle with the word "BUZZ" emblazoned in bold letters on its side is parked inside an ornate bank lobby. The lobby features marble floors and intricate gold trimmings along the walls. The motorcycle\'s chrome accents gleam under the soft glow of the chandelier overhead, contrasting with the rich, dark wood of the bank\'s counters.'],
+    ['partiprompts83', 'Lovestruck boba', 'An intricately designed digital emoji showcasing a whimsical cup of boba tea, its surface a glistening shade of pastel pink. The cup is adorned with a pair of sparkling, heart-shaped eyes and a curved, endearing smile, exuding an aura of being lovestruck. Above the cup, a playful animation of tiny pink hearts floats, enhancing the emoji\'s charming appeal.']
+  ];
+  $('wall').innerHTML = P.map((g, i) =>
+    `<button class="tile" type="button" data-i="${i}"><img src="static/sd/${g[0]}_lora.jpg" alt="${g[1]}" loading="lazy"><span>${g[1]}</span></button>`).join('');
+  const lb = $('lb');
+  $('wall').addEventListener('click', e => {
+    const t = e.target.closest('.tile'); if (!t) return;
+    const g = P[+t.dataset.i];
+    $('lbimg').src = `static/sd/${g[0]}_lora.jpg`; $('lbimg').alt = g[1] + ', SD3.5-ET-LoRA';
+    $('lbt5').src = `static/sd/${g[0]}_t5lora.jpg`; $('lbt5').alt = g[1] + ', SD3.5-T⁵-LoRA';
+    $('lbt').textContent = g[1] + ' · SD3.5-ET-LoRA'; $('lbp').textContent = g[2];
+    lb.showModal();
+  });
+  lb.querySelector('.x').addEventListener('click', () => lb.close());
+  lb.addEventListener('click', e => { if (e.target === lb) lb.close(); });
+
+  const sl = $('slider');
+  sl.querySelector('input').addEventListener('input', e => sl.style.setProperty('--x', e.target.value + '%'));
+  $('thumbs').innerHTML = P.slice(0, 4).map((p, i) =>
+    `<button type="button" data-i="${i + 1}" aria-pressed="${i === 0}" aria-label="${p[1]}"><img src="static/pairs/et_${i + 1}.jpg" alt=""></button>`).join('');
+  const pick = k => {
+    $('st').src = `static/pairs/et_${k}.jpg`; $('sb').src = `static/pairs/teacher_${k}.jpg`;
+    $('cprompt').textContent = '“' + P[k - 1][2] + '”';
+    $('thumbs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == k));
+  };
+  $('thumbs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pick(+b.dataset.i); });
+  pick(1);
+
+  const K2 = [
+    {f: 'Z0_s1108201', t: 'Balanced stones', p: 'A stack of smooth balanced stones standing in a calm misty lake, soft blue fog, distant mountains fading into the haze, gentle ripples around the stones. Minimalist landscape photograph, high detail.'},
+    {f: 'Z1_s1108211', t: 'Zen cairn at dawn', p: 'Zen stone cairn in still water at dawn, layered misty mountains in the background, soft pastel blue and gray tones, perfect reflection on the lake surface. Minimalist fine-art landscape photograph.'},
+    {f: 'Z2_s1108220', t: 'Pebbles in fog', p: 'Balanced pebbles stacked on a flat rock in a tranquil foggy lake, quiet mountains behind, cool blue light, serene and peaceful atmosphere. Professional landscape photograph, high detail.'},
+    {f: 'Z3_s1108231', t: 'Pier at sunrise', p: 'A lone wooden pier stretching into a calm misty lake at sunrise, soft blue and pink sky, mountains fading into fog, mirror-like water. Minimalist landscape photograph, high detail.'},
+    {f: 'L4_s1107141', t: 'Autumn bridge', p: 'An autumn forest with red, orange and yellow leaves around a small river and a wooden bridge, soft sunlight through the trees. Landscape photograph, high detail.'},
+    {f: 'P2_s1107182', t: 'Ink-wash mountains', p: 'A traditional Chinese ink-wash landscape painting of tall misty mountains, a waterfall and a small pavilion among pine trees.'}
+  ];
+
+  const zv = $('zv'), zs = $('zstage'), zi = $('zimg');
+  let ZI = [], zc = 0, Z = {k: 1, x: 0, y: 0}, zfit = 1, zfresh = true;
+  const zapply = () => { zi.style.transform = `translate(${Z.x}px,${Z.y}px) scale(${Z.k})`; const p = $('zpct'); if (p) p.textContent = Math.round(Z.k * 100) + '%'; };
+  const zfitNow = () => { const W = zs.clientWidth, H = zs.clientHeight, w = zi.naturalWidth || 1, h = zi.naturalHeight || 1;
+    zfit = Math.min(W / w, H / h); Z = {k: zfit, x: (W - w * zfit) / 2, y: (H - h * zfit) / 2}; zapply(); };
+  const zoomAt = (f, cx, cy) => { const k = Math.min(Math.max(Z.k * f, zfit), 6), r = k / Z.k;
+    Z.x = cx - (cx - Z.x) * r; Z.y = cy - (cy - Z.y) * r; Z.k = k; if (k <= zfit + 1e-6) { zfitNow(); return; } zapply(); };
+  const zctr = () => [zs.clientWidth / 2, zs.clientHeight / 2];
+  zi.addEventListener('load', () => { if (zfresh) { zfitNow(); zfresh = false; } else zapply(); });
+  const zshow = i => { zc = i; zi.src = ZI[i].src; zi.alt = ZI[i].label; $('zlab').textContent = ZI[i].label;
+    $('zbar').querySelectorAll('[data-z]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.z === i)); };
+  const openZoom = (items, i = 0) => {
+    ZI = items; zfresh = true;
+    $('zbar').innerHTML = (items.length > 1 ? items.map((it, j) => `<button type="button" data-z="${j}" class="${it.t ? 't' : ''}">${it.short}</button>`).join('') : '') +
+      '<button type="button" data-a="out" aria-label="Zoom out">−</button><span class="pct" id="zpct"></span><button type="button" data-a="in" aria-label="Zoom in">+</button>' +
+      '<button type="button" data-a="one" aria-label="Actual pixels">1:1</button><button type="button" data-a="fit">Fit</button>';
+    zv.showModal(); zshow(i);
+  };
+  $('zbar').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.z !== undefined) return zshow(+b.dataset.z);
+    const [cx, cy] = zctr();
+    if (b.dataset.a === 'in') zoomAt(1.6, cx, cy); else if (b.dataset.a === 'out') zoomAt(1 / 1.6, cx, cy);
+    else if (b.dataset.a === 'one') zoomAt(1 / Z.k, cx, cy); else zfitNow(); });
+  zv.querySelector('.x').addEventListener('click', () => zv.close());
+  zv.addEventListener('keydown', e => { if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && ZI.length > 1) zshow((zc + 1) % ZI.length);
+    else if (e.key === '+' || e.key === '=') zoomAt(1.6, ...zctr()); else if (e.key === '-') zoomAt(1 / 1.6, ...zctr()); });
+  window.addEventListener('resize', () => { if (zv.open) zfitNow(); });
+  zs.addEventListener('wheel', e => { e.preventDefault(); const r = zs.getBoundingClientRect(); zoomAt(Math.exp(-e.deltaY * 0.0018), e.clientX - r.left, e.clientY - r.top); }, {passive: false});
+  zs.addEventListener('dblclick', e => { const r = zs.getBoundingClientRect(), cx = e.clientX - r.left, cy = e.clientY - r.top;
+    if (Z.k > zfit * 1.05) zfitNow(); else zoomAt(1 / Z.k, cx, cy); });
+  const zp = new Map(); let zpinch = 0;
+  zs.addEventListener('pointerdown', e => { zs.setPointerCapture(e.pointerId); zp.set(e.pointerId, [e.clientX, e.clientY]); zs.classList.add('drag');
+    if (zp.size === 2) { const [a, b] = [...zp.values()]; zpinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+  zs.addEventListener('pointermove', e => { if (!zp.has(e.pointerId)) return; const prev = zp.get(e.pointerId); zp.set(e.pointerId, [e.clientX, e.clientY]);
+    if (zp.size === 1) { Z.x += e.clientX - prev[0]; Z.y += e.clientY - prev[1]; zapply(); }
+    else if (zp.size === 2) { const [a, b] = [...zp.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]), r = zs.getBoundingClientRect();
+      if (zpinch) zoomAt(d / zpinch, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); zpinch = d; } });
+  const zup = e => { zp.delete(e.pointerId); zpinch = 0; if (!zp.size) zs.classList.remove('drag'); };
+  zs.addEventListener('pointerup', zup); zs.addEventListener('pointercancel', zup);
+  const full = k => [{src: `static/k2/${k.f}_full.jpg`, label: 'SD3.5-ET + LoRA · 2048² · ' + k.t, short: 'Ours'},
+    {src: `static/k2/${k.f}_teacher_full.jpg`, label: 'SD3.5-Medium teacher · 2048² · ' + k.t, short: 'Teacher', t: true}];
+  const zmain = document.querySelector('.mosaic .big');
+  zmain.classList.add('zoomable');
+  zmain.addEventListener('click', () => openZoom(full(K2[0])));
+
+  const v = $('k2v');
+  $('k2tabs').innerHTML = K2.map((k, i) => `<button type="button" data-i="${i}" aria-pressed="${i === 0}" aria-label="${k.t}"><img src="static/k2/${k.f}_t.jpg" alt=""></button>`).join('');
+  let k2i = 0;
+  const pk = i => { const k = K2[i]; k2i = i;
+    $('k2a').src = `static/k2/${k.f}.jpg`; $('k2b').src = `static/k2/${k.f}_teacher.jpg`;
+    $('k2p').textContent = '“' + k.p + '”';
+    $('k2tabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.i == i)); };
+  $('k2tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) pk(+b.dataset.i); });
+  const at = e => { const r = e.currentTarget.getBoundingClientRect();
+    v.style.setProperty('--ox', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+    v.style.setProperty('--oy', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); };
+  v.querySelectorAll('figure').forEach(f => {
+    f.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { at(e); v.classList.add('zoom'); } });
+    f.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') v.classList.remove('zoom'); });
+    f.addEventListener('click', () => { v.classList.remove('zoom'); openZoom(full(K2[k2i]), f.classList.contains('tch') ? 1 : 0); });
+  });
+  pk(0);
+
+  {
+    const TA = 153.40, TB = 257.26, SPEED = 30;
+    [['raceA', `static/k2/${K2[0].f}.jpg`, 0], ['raceB', `static/k2/${K2[0].f}_teacher.jpg`, 1]].forEach(([id, src, j]) => {
+      const im = $(id); im.src = src; im.hidden = false;
+      im.parentElement.classList.add('zoomable'); im.addEventListener('click', () => openZoom(full(K2[0]), j)); });
+    const lanes = [[$('rfA'), $('rtA'), $('raceA'), TA], [$('rfB'), $('rtB'), $('raceB'), TB]];
+    const paint = t => lanes.forEach(([f, l, img, T]) => {
+      const p = Math.min(t / T, 1);
+      f.style.width = (p * 100).toFixed(2) + '%'; l.textContent = Math.min(t, T).toFixed(1) + ' s';
+      img.style.setProperty('--bl', ((1 - p) * 18).toFixed(1) + 'px'); img.style.setProperty('--sa', (0.3 + 0.7 * p).toFixed(2));
+      f.closest('.lane').classList.toggle('done', p >= 1);
+    });
+    let raf = 0;
+    $('race').addEventListener('click', () => {
+      cancelAnimationFrame(raf);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { paint(TB); return; }
+      const t0 = performance.now();
+      const step = now => { const t = (now - t0) / 1000 * SPEED; paint(t); if (t < TB) raf = requestAnimationFrame(step); };
+      raf = requestAnimationFrame(step);
+    });
+    paint(0);
+  }
+
+  const ARMS = [
+    {k: 'et_plus_g_lora_1000', n: 'ET + 1,000 LoRA', fid: '2.36', is: '269.8', c: 'var(--blue)', t: '1,000 rank-8 LoRA updates from ET'},
+    {k: 'et_plus_g_lora_250', n: 'ET + 250 LoRA', fid: '2.59', is: '281.8', c: 'var(--blue)', t: '250 rank-8 LoRA updates from ET'},
+    {k: 'et_plus_g', n: 'ET, no training', fid: '5.61', is: '197.1', c: 'var(--blue)', t: 'gradient-free calibration only'},
+    {k: 'dit5_lora_250', n: 'DiT⁵ + 250 LoRA', fid: '47.92', is: '53.4', c: 'var(--red)', t: 'same 250 LoRA updates from DiT⁵'},
+    {k: 'ma', n: 'MonarchAttention', fid: '20.32', is: '115.5', c: 'var(--red)', t: 'gradient-free baseline'},
+    {k: 'teacher', n: 'DiT-XL/2 teacher', fid: '2.27', is: '278.2', c: '#d98a16', t: 'softmax attention'}
+  ];
+  const CLS = [['00000', 'Mosque'], ['06250', 'Giant Schnauzer'], ['12500', 'Binoculars'], ['18750', 'Vacuum cleaner'], ['25000', 'Mousetrap'], ['31250', 'Menu'], ['37500', 'Sewing machine'], ['43750', 'Wolf spider']];
+  $('seg').innerHTML = ARMS.map((a, i) => `<button type="button" data-k="${a.k}" aria-pressed="${i === 0}">${a.n}</button>`).join('');
+  const showArm = k => {
+    const a = ARMS.find(x => x.k === k);
+    $('ditgrid').innerHTML = CLS.map(([l, n]) => `<figure><img src="static/dit/${k}_${l}.jpg" alt="${n}, ${a.n}"><figcaption>${n}</figcaption></figure>`).join('');
+    $('dfid').textContent = 'FID ' + a.fid; $('dfid').style.color = a.c;
+    $('dtxt').textContent = `IS ${a.is} · ${a.t}`;
+    $('seg').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k));
+  };
+  $('seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showArm(b.dataset.k); });
+  showArm(ARMS[0].k);
+  ARMS.forEach(a => CLS.forEach(([l]) => { const im = new Image(); im.src = `static/dit/${a.k}_${l}.jpg`; }));
+
+  const btn = $('copy');
+  btn.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('bibtext').textContent); btn.textContent = 'Copied'; }
+    catch (e) { btn.textContent = 'Select and copy'; }
+    setTimeout(() => { btn.textContent = 'Copy'; }, 1800);
+  });
+}
+</script>
